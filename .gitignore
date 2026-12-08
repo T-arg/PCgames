@@ -1,0 +1,7 @@
+build/
+pkg/
+dist/
+.DS_Store
+._*
+*.pgm
+*.raw
