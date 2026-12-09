@@ -17,7 +17,7 @@ jobs:
         include:
           - { os: ubuntu-22.04,     plat: linux-x64 }
           - { os: ubuntu-22.04-arm, plat: raspberrypi-arm64 }
-          - { os: macos-14,         plat: macos }
+          - { os: macos-latest,     plat: macos }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
