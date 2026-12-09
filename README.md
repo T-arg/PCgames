@@ -7,6 +7,9 @@ Website: https://t-arg.github.io/PCgames/
 | Game | Original Arduboy game |
 |---|---|
 | [Blob Attack](games/BlobAttack) | https://t-arg.github.io/ID-28-Blob-Attack/ |
+| [Chicken Cross](games/ChickenCross) | https://t-arg.github.io/ID-39-Why-Did-The-Chicken-Cross-The-Road/ |
+| [Trolly Fish](games/TrollyFish) | https://t-arg.github.io/ID-36-Trolly-Fish/ |
+| [Sirene](games/Sirene) | https://t-arg.github.io/ID-42-Sirene/ |
 
 More games follow, one by one.
 
@@ -65,7 +68,9 @@ The game sources are the Arduboy sketches **unchanged**. The sound is not an imi
 play routine runs, and the Arduboy's 4-channel mixer is emulated sample by sample at its own rate
 (15686 Hz), so music and effects sound like the real thing.
 
-Adding a game: copy its sketch folder to `games/<Name>/src/`, add a `pc.cpp` and a `colors.h` (the colour per picture), and two lines to the `Makefile`.
+Adding a game: copy its sketch folder to `games/<Name>/src/`, add a `pc.cpp`, make `colors.h` with
+`python3 tools/gen_colors.py <openWRT game>/src/platform <Name> > games/<Name>/colors.h` (plus hooks for anything the game draws
+straight into the screen buffer), an `icon.png` (`tools/make_icon.py`), and two lines to the `Makefile`.
 
 Pushing a tag (`git tag v1.0 && git push --tags`) makes GitHub build every game for every system and put them on the releases page.
 

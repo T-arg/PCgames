@@ -64,6 +64,9 @@ void pf_set_colors(const uint8_t (*rgb)[3], int count, const uint8_t *bg, void (
   matRGB = rgb; nMats = count; colorFixup = fixup;
   if (bg) matBG = (uint32_t)bg[0] << 16 | bg[1] << 8 | bg[2];
 }
+static const uint8_t (*regBG)[3];
+static const uint8_t *regFlag;
+void pf_set_regions(const uint8_t (*bg)[3], const uint8_t *isRegion) { regBG = bg; regFlag = isRegion; }
 static int nextTheme(int t) { t = (t + 1) % nThemes; if (t == COLOUR && !nMats) t++; return t; }
 
 static struct Settings { int theme, grid, speaker, mute, fullscreen; } cfg = { 1, 1, 0, 0, 0 };   // starts in colour
@@ -73,6 +76,7 @@ static struct Settings { int theme, grid, speaker, mute, fullscreen; } cfg = { 1
 // PCG_RAW=file writes the sound (signed 16-bit, 15686 Hz mono)
 static bool fast;
 static long frameNo, stopAt = -1;
+static long frameNo_() { return frameNo; }   // tests (PCG_FAST): time follows the frames
 static FILE *rawOut;
 static double rawAcc;
 static struct { long frame; uint8_t b; } script[4096];
@@ -179,7 +183,7 @@ static void saveShot(const uint8_t *buf) {
   fclose(f);
   snprintf(name, sizeof name, "shot_%ld.tag", frameNo);    // what drew each lit pixel (colour mode)
   if ((f = fopen(name, "wb"))) {
-    for (int y = 0; y < 64; y++) for (int x = 0; x < 128; x++) fputc((buf[(y >> 3) * 128 + x] >> (y & 7)) & 1 ? pf_tag[y][x] : 0, f);
+    for (int y = 0; y < 64; y++) for (int x = 0; x < 128; x++) fputc((buf[(y >> 3) * 128 + x] >> (y & 7)) & 1 ? lastTag[y][x] : (lastTag[y][x] && regFlag && regFlag[lastTag[y][x]] ? lastTag[y][x] : 0), f);
     fclose(f);
   }
 }
@@ -187,6 +191,7 @@ void pf_display(const uint8_t *buf) {
   if (colorFixup) colorFixup();
   memcpy(lastBuf, buf, sizeof lastBuf);
   memcpy(lastTag, pf_tag, sizeof lastTag);
+  memset(pf_tag, 0, sizeof pf_tag);                     // the next frame tags its pictures again
   if (shots[0]) { char key[32]; snprintf(key, sizeof key, ",%ld,", frameNo); if (strstr(shots, key)) saveShot(buf); }
   if (!tex) return;
   void *pix; int pitch;
@@ -201,10 +206,15 @@ void pf_display(const uint8_t *buf) {
       uint32_t *row = (uint32_t *)((uint8_t *)pix + (y * CELL + ty) * pitch);
       for (int x = 0; x < 128; x++) {
         bool lit = (buf[(y >> 3) * 128 + x] >> (y & 7)) & 1;
-        if (colour && lit) {
+        if (colour) {
           uint8_t t = lastTag[y][x]; if (t >= nMats) t = 0;
-          uint32_t c = (uint32_t)matRGB[t][0] << 16 | matRGB[t][1] << 8 | matRGB[t][2];
-          on = 0xFF000000 | c; onEdge = 0xFF000000 | mixc(c, matBG, 110);
+          if (lit) {
+            uint32_t c = (uint32_t)matRGB[t][0] << 16 | matRGB[t][1] << 8 | matRGB[t][2];
+            on = 0xFF000000 | c; onEdge = 0xFF000000 | mixc(c, matBG, 110);
+          } else if (regFlag && regFlag[t]) {
+            uint32_t c = (uint32_t)regBG[t][0] << 16 | regBG[t][1] << 8 | regBG[t][2];
+            off = 0xFF000000 | c; offEdge = 0xFF000000 | mixc(c, 0xFFFFFF, 10);
+          } else { off = 0xFF000000 | matBG; offEdge = 0xFF000000 | mixc(matBG, 0xFFFFFF, 10); }
         }
         for (int tx = 0; tx < CELL; tx++) {
           bool edge = cfg.grid && (tx == CELL - 1 || ty == CELL - 1);
@@ -399,8 +409,8 @@ static void runMenu() {
   nextTick = 0;
 }
 
-uint32_t millis() { return (uint32_t)((SDL_GetPerformanceCounter() - t0) * 1000 / SDL_GetPerformanceFrequency()); }
-uint32_t micros() { return (uint32_t)((SDL_GetPerformanceCounter() - t0) * 1000000 / SDL_GetPerformanceFrequency()); }
+uint32_t millis() { if (fast) return (uint32_t)(frameNo_() * 1000 / 60); return (uint32_t)((SDL_GetPerformanceCounter() - t0) * 1000 / SDL_GetPerformanceFrequency()); }
+uint32_t micros() { if (fast) return (uint32_t)(frameNo_() * 1000000 / 60); return (uint32_t)((SDL_GetPerformanceCounter() - t0) * 1000000 / SDL_GetPerformanceFrequency()); }
 void delay(uint32_t ms) { if (!fast) SDL_Delay(ms); }
 
 void pf_frame_wait(uint8_t rate) {

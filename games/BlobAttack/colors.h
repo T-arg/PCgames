@@ -39,12 +39,8 @@ static const uint8_t COLORS[M_COUNT][3] = {
 };
 static const uint8_t BACKGROUND[3] = { 10, 10, 18 };
 
-// TEAMarg in the same chunky style as ARDUBOY (8 x 8 per letter, 7 letters); a r g are 2 pixels lower
-static const unsigned char teamargLetters[] = {
-  8, 8,
-  0x03, 0x03, 0x7f, 0x7f, 0x7f, 0x03, 0x03, 0x00, 0x7f, 0x7f, 0x7f, 0x49, 0x49, 0x49, 0x41, 0x00, 0x7e, 0x7f, 0x7f, 0x09, 0x09, 0x7f, 0x7e, 0x00, 0x7f, 0x7f, 0x06, 0x0c, 0x06, 0x7f, 0x7f, 0x00, 0x20, 0x74, 0x74, 0x54, 0x54, 0x7c, 0x78, 0x00, 0x7c, 0x7c, 0x7c, 0x08, 0x0c, 0x0c, 0x08, 0x00, 0x48, 0x5c, 0x5c, 0x54, 0x54, 0x7c, 0x3c, 0x00
-};
-static const uint8_t *blobSwap(const uint8_t *bmp) { return bmp == arduboyLetters ? teamargLetters : bmp; }
+#include "../../platform/teamarg.h"
+static const uint8_t *blobSwap(const uint8_t *bmp) { return bmp == arduboyLetters ? pf_teamargLetters : bmp; }
 
 static uint8_t blobMat(uint8_t kind) { return kind >= 1 && kind <= 5 ? M_BLIB + kind - 1 : M_NONE; }
 
@@ -64,7 +60,7 @@ static uint8_t blobMatOf(const uint8_t *bmp, uint8_t f) {
   if (bmp == selectorOne_plus_mask || bmp == selectorTwo_plus_mask) return M_SELECTOR;
   if (bmp == bouncingBall_plus_mask) return M_BALL;
   if (bmp == gameTitle) return M_TITLE;
-  if (bmp == teamargLetters) return f < 7 ? M_L1 + f : M_LETTERS;
+  if (bmp == pf_teamargLetters) return f < 7 ? M_L1 + f : M_LETTERS;
   if (bmp == T_arg) return M_TARG;
   return M_NONE;
 }

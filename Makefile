@@ -11,8 +11,11 @@ MAC        := $(filter Darwin,$(shell uname -s 2>/dev/null))
 
 # game folder name and window title. Each game: games/<Name>/src (the Arduboy sketch, unchanged),
 # games/<Name>/pc.cpp (includes the sketch, then colors.h: colour mode and PC extras), games/<Name>/icon.png
-GAMES := BlobAttack
-BlobAttack_TITLE := Blob Attack
+GAMES := BlobAttack ChickenCross TrollyFish Sirene
+BlobAttack_TITLE   := Blob Attack
+ChickenCross_TITLE := Chicken Cross
+TrollyFish_TITLE   := Trolly Fish
+Sirene_TITLE       := Sirene
 
 PLATFORM := platform/pf_sdl.cpp $(wildcard platform/*.h) $(wildcard sound/*/*.h)
 

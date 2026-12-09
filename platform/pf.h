@@ -15,5 +15,8 @@ void pf_audio_set(bool on);
 void pf_quit();
 // colour mode (optional, from the game's colors.h): a colour per material, the background,
 // and a hook that runs before each frame is shown (to colour pixels the game drew straight into the buffer)
+// regions (optional): materials whose unlit pixels get a colour of their own (ground, water...), and the fixup
+// may tag unlit pixels too
+void pf_set_regions(const uint8_t (*bg)[3], const uint8_t *isRegion);
 void pf_set_colors(const uint8_t (*rgb)[3], int count, const uint8_t *background, void (*fixup)());
 #endif

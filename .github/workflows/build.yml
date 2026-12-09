@@ -40,7 +40,7 @@ jobs:
           mkdir -p dist
           for g in build/*; do [ -f "$g" ] || continue; n=$(basename $g); mkdir -p pkg/$n; cp $g pkg/$n/; cp games/$n/README.md pkg/$n/ 2>/dev/null || true
             (cd pkg && zip -r ../dist/$n-${{ matrix.plat }}.zip $n); done
-      - name: Package (macOS: the .app)
+      - name: Package (macOS, the .app)
         if: runner.os == 'macOS'
         run: |
           mkdir -p dist
