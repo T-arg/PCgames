@@ -2,6 +2,7 @@
 #                       make BlobAttack  builds one game
 # On a Mac it also makes "build/<Title>.app": double-click it, no Terminal window.
 # Needs a C++ compiler and SDL2 (see README.md). Windows: MSYS2 MinGW64.
+# -Wno-c++11-narrowing: the Arduboy has 16-bit ints, so the games put an int into an int16_t (clang on the Mac stops there)
 SDL_CFLAGS ?= $(shell sdl2-config --cflags)
 SDL_LIBS   ?= $(shell sdl2-config --libs)
 CXX        ?= c++
@@ -11,11 +12,14 @@ MAC        := $(filter Darwin,$(shell uname -s 2>/dev/null))
 
 # game folder name and window title. Each game: games/<Name>/src (the Arduboy sketch, unchanged),
 # games/<Name>/pc.cpp (includes the sketch, then colors.h: colour mode and PC extras), games/<Name>/icon.png
-GAMES := BlobAttack ChickenCross TrollyFish Sirene
+GAMES := BlobAttack ChickenCross TrollyFish Sirene YumYum Begemmed VirusLQP79
 BlobAttack_TITLE   := Blob Attack
 ChickenCross_TITLE := Chicken Cross
 TrollyFish_TITLE   := Trolly Fish
 Sirene_TITLE       := Sirene
+YumYum_TITLE       := YUM YUM
+Begemmed_TITLE     := BEGEMMED
+VirusLQP79_TITLE   := VIRUS LQP-79
 
 PLATFORM := platform/pf_sdl.cpp $(wildcard platform/*.h) $(wildcard sound/*/*.h)
 
@@ -25,7 +29,7 @@ $(GAMES): %: build/%$(EXE) $(if $(MAC),app-%)
 
 build/%$(EXE): games/%/pc.cpp games/%/colors.h games/%/src/* $(PLATFORM)
 	@mkdir -p build
-	$(CXX) $(CXXFLAGS) -std=gnu++17 -w -DPCG_NAME='"$*"' -DPCG_TITLE='"$($*_TITLE)"' \
+	$(CXX) $(CXXFLAGS) -std=gnu++17 -w -Wno-c++11-narrowing -DPCG_NAME='"$*"' -DPCG_TITLE='"$($*_TITLE)"' \
 	  -Iplatform -Isound/atm -Igames/$*/src $(SDL_CFLAGS) \
 	  games/$*/pc.cpp platform/pf_sdl.cpp $(SDL_LIBS) -o $@
 

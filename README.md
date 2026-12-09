@@ -10,6 +10,9 @@ Website: https://t-arg.github.io/PCgames/
 | [Chicken Cross](games/ChickenCross) | https://t-arg.github.io/ID-39-Why-Did-The-Chicken-Cross-The-Road/ |
 | [Trolly Fish](games/TrollyFish) | https://t-arg.github.io/ID-36-Trolly-Fish/ |
 | [Sirene](games/Sirene) | https://t-arg.github.io/ID-42-Sirene/ |
+| [YUM YUM](games/YumYum) | https://t-arg.github.io/ID-22-YUM-YUM/ |
+| [BEGEMMED](games/Begemmed) | https://t-arg.github.io/ID-30-BEGEMMED/ |
+| [VIRUS LQP-79](games/VirusLQP79) | https://t-arg.github.io/ID-40-VIRUS-LQP-79/ |
 
 More games follow, one by one.
 

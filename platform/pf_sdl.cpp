@@ -56,6 +56,7 @@ uint8_t pf_tag[64][128];
 uint8_t pf_prim;
 uint8_t (*pf_matOf)(const uint8_t *, uint8_t);
 const uint8_t *(*pf_bmpSwap)(const uint8_t *);
+int16_t pf_drawX, pf_drawY;
 static const uint8_t (*matRGB)[3];
 static int nMats;
 static uint32_t matBG = 0x0A0A12;
