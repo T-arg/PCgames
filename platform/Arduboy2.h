@@ -24,7 +24,13 @@ extern uint8_t pf_prim;                                     // material of drawP
 extern uint8_t (*pf_matOf)(const uint8_t *bmp, uint8_t frame);
 // PC edition: a game can show another picture in place of one of its own (Blob Attack: TEAMarg for ARDUBOY)
 extern const uint8_t *(*pf_bmpSwap)(const uint8_t *bmp);
-extern int16_t pf_drawX, pf_drawY;                          // where the picture being tagged is drawn (for pf_matOf)
+extern int16_t pf_drawX, pf_drawY;
+// Pictures a game draws straight into the buffer (its own blitters): getBuffer() starts watching the buffer, and the
+// next drawing call (or the frame being shown) tags the pixels that were lit since, with the material the game's
+// pf_directMat gives for the bitmap byte read just before getBuffer() (last) and the lowest byte read since (minRead).
+extern uint8_t (*pf_directMat)(const uint8_t *last, const uint8_t *minRead);
+void pf_directStart(const uint8_t *buf);
+void pf_directFinish();                          // where the picture being tagged is drawn (for pf_matOf)
 static inline uint8_t pf_mat(const uint8_t *bmp, uint8_t f, int16_t x, int16_t y) {
   if (!pf_matOf) return 0;
   pf_drawX = x; pf_drawY = y;
@@ -79,8 +85,8 @@ class Arduboy2Base {
   bool anyPressed(uint8_t b) { return (currentButtons & b) != 0; }
   bool justPressed(uint8_t b) { return !(previousButtons & b) && (currentButtons & b); }
   bool justReleased(uint8_t b) { return (previousButtons & b) && !(currentButtons & b); }
-  uint8_t *getBuffer() { return sBuffer; }
-  void clear() { memset(sBuffer, 0, sizeof sBuffer); memset(pf_tag, 0, sizeof pf_tag); }
+  uint8_t *getBuffer() { if (pf_directMat) pf_directStart(sBuffer); return sBuffer; }
+  void clear() { if (pf_directMat) pf_directFinish(); memset(sBuffer, 0, sizeof sBuffer); memset(pf_tag, 0, sizeof pf_tag); }
   void display() { pf_display(sBuffer); }
   void display(bool clearAfter) { pf_display(sBuffer); if (clearAfter) clear(); }
   void invert(bool) {}

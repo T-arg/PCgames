@@ -7,7 +7,15 @@ typedef uint8_t byte;
 typedef bool boolean;
 typedef uint16_t word;
 #define PROGMEM
-#define pgm_read_byte(a) (*(const uint8_t *)(a))
+// pgm_read_byte remembers what it read: the colour mode uses that to tell which picture a game drew
+// straight into the screen buffer (see pf_directMat in Arduboy2.h)
+extern const uint8_t *pf_pgmLast, *pf_pgmMin;
+static inline uint8_t pf_pgm(const void *a) {
+  const uint8_t *p = (const uint8_t *)a;
+  pf_pgmLast = p; if (p < pf_pgmMin) pf_pgmMin = p;
+  return *p;
+}
+#define pgm_read_byte(a) pf_pgm(a)
 #define pgm_read_word(a) (*(a))
 #define bitRead(v, b)   (((v) >> (b)) & 1)
 #define bitSet(v, b)    ((v) |= (1UL << (b)))

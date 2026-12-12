@@ -13,6 +13,8 @@ Website: https://t-arg.github.io/PCgames/
 | [YUM YUM](games/YumYum) | https://t-arg.github.io/ID-22-YUM-YUM/ |
 | [BEGEMMED](games/Begemmed) | https://t-arg.github.io/ID-30-BEGEMMED/ |
 | [VIRUS LQP-79](games/VirusLQP79) | https://t-arg.github.io/ID-40-VIRUS-LQP-79/ |
+| [Escaper Droid](games/EscaperDroid) | https://t-arg.github.io/ID-20-Escaper-Droid/ |
+| [Mystic Balloon](games/MysticBalloon) | https://t-arg.github.io/ID-34-Mystic-Balloon/ |
 
 More games follow, one by one.
 

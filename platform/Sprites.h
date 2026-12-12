@@ -23,21 +23,25 @@ class Sprites {
   }
  public:
   void drawSelfMasked(int16_t x, int16_t y, const uint8_t *bmp, uint8_t f) {
+    if (pf_directMat) pf_directFinish();
     if (pf_bmpSwap) bmp = pf_bmpSwap(bmp);
     uint8_t w = bmp[0], pages = (bmp[1] + 7) >> 3;
     put(x, y, bmp + 2 + f * w * pages, 1, w, pages, SELF, pf_mat(bmp, f, x, y));
   }
   void drawOverwrite(int16_t x, int16_t y, const uint8_t *bmp, uint8_t f) {
+    if (pf_directMat) pf_directFinish();
     if (pf_bmpSwap) bmp = pf_bmpSwap(bmp);
     uint8_t w = bmp[0], pages = (bmp[1] + 7) >> 3;
     put(x, y, bmp + 2 + f * w * pages, 1, w, pages, OVER, pf_mat(bmp, f, x, y));
   }
   void drawErase(int16_t x, int16_t y, const uint8_t *bmp, uint8_t f) {
+    if (pf_directMat) pf_directFinish();
     if (pf_bmpSwap) bmp = pf_bmpSwap(bmp);
     uint8_t w = bmp[0], pages = (bmp[1] + 7) >> 3;
     put(x, y, bmp + 2 + f * w * pages, 1, w, pages, ERASE, 0);
   }
   void drawExternalMask(int16_t x, int16_t y, const uint8_t *bmp, const uint8_t *mask, uint8_t f, uint8_t mf) {
+    if (pf_directMat) pf_directFinish();
     if (pf_bmpSwap) bmp = pf_bmpSwap(bmp);
     uint8_t w = bmp[0], pages = (bmp[1] + 7) >> 3;
     const uint8_t *s = bmp + 2 + f * w * pages, *m = mask + mf * w * pages;
@@ -50,6 +54,7 @@ class Sprites {
     }
   }
   void drawPlusMask(int16_t x, int16_t y, const uint8_t *bmp, uint8_t f) {
+    if (pf_directMat) pf_directFinish();
     if (pf_bmpSwap) bmp = pf_bmpSwap(bmp);
     uint8_t w = bmp[0], pages = (bmp[1] + 7) >> 3;
     put(x, y, bmp + 2 + f * w * pages * 2, 2, w, pages, PLUS, pf_mat(bmp, f, x, y));

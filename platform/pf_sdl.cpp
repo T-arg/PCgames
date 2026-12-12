@@ -57,6 +57,26 @@ uint8_t pf_prim;
 uint8_t (*pf_matOf)(const uint8_t *, uint8_t);
 const uint8_t *(*pf_bmpSwap)(const uint8_t *);
 int16_t pf_drawX, pf_drawY;
+const uint8_t *pf_pgmLast, *pf_pgmMin;
+uint8_t (*pf_directMat)(const uint8_t *, const uint8_t *);
+void pf_directFinish();
+static uint8_t directSnap[1024];
+static const uint8_t *directBuf, *directLast;
+void pf_directStart(const uint8_t *buf) {
+  pf_directFinish();
+  memcpy(directSnap, buf, sizeof directSnap);
+  directBuf = buf; directLast = pf_pgmLast; pf_pgmMin = (const uint8_t *)UINTPTR_MAX;
+}
+void pf_directFinish() {
+  if (!directBuf) return;
+  const uint8_t *buf = directBuf; directBuf = NULL;
+  uint8_t m = pf_directMat(directLast, pf_pgmMin);
+  if (!m) return;
+  for (int i = 0; i < 1024; i++) {
+    uint8_t lit = buf[i] & ~directSnap[i];
+    if (lit) for (int b = 0; b < 8; b++) if (lit & (1 << b)) pf_tag[(i >> 7) * 8 + b][i & 127] = m;
+  }
+}
 static const uint8_t (*matRGB)[3];
 static int nMats;
 static uint32_t matBG = 0x0A0A12;
@@ -189,6 +209,7 @@ static void saveShot(const uint8_t *buf) {
   }
 }
 void pf_display(const uint8_t *buf) {
+  if (pf_directMat) pf_directFinish();
   if (colorFixup) colorFixup();
   memcpy(lastBuf, buf, sizeof lastBuf);
   memcpy(lastTag, pf_tag, sizeof lastTag);
